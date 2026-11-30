@@ -18,4 +18,16 @@ class Customer extends Model
     {
         return $this->hasMany(Rental::class);
     }
+
+    /**
+     * Dua huruf awal nama untuk avatar, contoh: "Wardi Kusmawati" -> "WK".
+     */
+    public function inisial(): string
+    {
+        return collect(explode(' ', $this->nama))
+            ->filter()
+            ->take(2)
+            ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))
+            ->implode('');
+    }
 }
