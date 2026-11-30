@@ -1,16 +1,33 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\RentalController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleTypeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('vehicles.index');
+// Publik
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Wajib login
+Route::middleware(['auth'])->group(function () {
+    Route::get('/', fn () => redirect()->route('rentals.index'))->name('home');
+
+    // Transaksi
+    Route::resource('rentals', RentalController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('/rentals/{rental}/kembalikan', [RentalController::class, 'returnForm'])->name('rentals.return-form');
+    Route::put('/rentals/{rental}/kembalikan', [RentalController::class, 'processReturn'])->name('rentals.return');
+
+    // Master data
+    Route::resource('vehicles', VehicleController::class);
+    Route::patch('/vehicles/{vehicle}/perawatan', [VehicleController::class, 'toggleMaintenance'])->name('vehicles.maintenance');
+    Route::resource('customers', CustomerController::class);
+
+    // Khusus admin
+    Route::middleware(['admin'])->group(function () {
+        Route::resource('vehicle-types', VehicleTypeController::class)->except(['show']);
+    });
 });
-
-Route::resource('vehicle-types', VehicleTypeController::class)->except(['show']);
-Route::resource('vehicles', VehicleController::class);
-Route::patch('/vehicles/{vehicle}/perawatan', [VehicleController::class, 'toggleMaintenance'])->name('vehicles.maintenance');
-
-Route::resource('customers', CustomerController::class);

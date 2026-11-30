@@ -39,4 +39,12 @@ class Rental extends Model
 
         return $this->status;
     }
+
+    /**
+     * Kode transaksi untuk ditampilkan, contoh: RNT-0007.
+     */
+    public function kode(): string
+    {
+        return 'RNT-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
 }

@@ -52,4 +52,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(Rental::class);
     }
+
+    /**
+     * Dua huruf awal nama untuk avatar.
+     */
+    public function inisial(): string
+    {
+        return collect(explode(' ', $this->name))
+            ->filter()
+            ->take(2)
+            ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))
+            ->implode('');
+    }
 }
