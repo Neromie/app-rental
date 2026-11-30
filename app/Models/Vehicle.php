@@ -16,6 +16,14 @@ class Vehicle extends Model
         'tahun', 'harga_per_hari', 'status',
     ];
 
+    /**
+     * Nilai default di sisi model. Default di migration hanya berlaku di database,
+     * jadi tanpa ini $vehicle->status bernilai null tepat setelah create().
+     */
+    protected $attributes = [
+        'status' => 'tersedia',
+    ];
+
     public function vehicleType(): BelongsTo
     {
         return $this->belongsTo(VehicleType::class);
