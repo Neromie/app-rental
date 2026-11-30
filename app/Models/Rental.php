@@ -27,4 +27,16 @@ class Rental extends Model
     {
         return $this->hasMany(RentalItem::class);
     }
+
+    /**
+     * Status untuk ditampilkan: 'terlambat' kalau masih disewa tapi sudah lewat tanggal kembali.
+     */
+    public function statusTampil(): string
+    {
+        if ($this->status === 'disewa' && now()->startOfDay()->gt($this->tanggal_kembali)) {
+            return 'terlambat';
+        }
+
+        return $this->status;
+    }
 }
