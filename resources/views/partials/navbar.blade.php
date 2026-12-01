@@ -12,6 +12,15 @@
         </span>
     </a>
 
+    <p class="menu-label">Utama</p>
+
+    <a href="{{ route('home') }}" class="menu-item {{ request()->routeIs('home') ? 'active' : '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+        Dashboard
+    </a>
+
     <p class="menu-label">Transaksi</p>
 
     <a href="{{ route('rentals.index') }}" class="menu-item {{ request()->routeIs('rentals.*') ? 'active' : '' }}">
@@ -20,6 +29,15 @@
         </svg>
         Penyewaan
     </a>
+
+    @if (auth()->user()->role === 'admin')
+        <a href="{{ route('reports.index') }}" class="menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+            </svg>
+            Laporan
+        </a>
+    @endif
 
     <p class="menu-label">Master Data</p>
 

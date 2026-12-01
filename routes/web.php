@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleTypeController;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +16,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Wajib login
 Route::middleware(['auth'])->group(function () {
-    Route::get('/', fn () => redirect()->route('rentals.index'))->name('home');
+    Route::get('/', [DashboardController::class, 'index'])->name('home');
 
     // Transaksi
     Route::resource('rentals', RentalController::class)->only(['index', 'create', 'store', 'show']);
@@ -29,5 +31,6 @@ Route::middleware(['auth'])->group(function () {
     // Khusus admin
     Route::middleware(['admin'])->group(function () {
         Route::resource('vehicle-types', VehicleTypeController::class)->except(['show']);
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     });
 });

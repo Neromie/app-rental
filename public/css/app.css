@@ -497,9 +497,106 @@ form.inline { display: inline; }
 .grand-total .amount { font-size: 24px; color: var(--primary); letter-spacing: -.02em; }
 .grand-total.danger .amount { color: var(--danger); }
 
-.code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--primary); }
+.code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
 
 @media (max-width: 1100px) {
     .layout-aside { grid-template-columns: 1fr; }
     .sticky { position: static; }
+}
+
+/* =========================================================
+   Dashboard & Laporan (Tahap 8)
+   ========================================================= */
+.summary-item .value-sub { font-size: 16px; color: var(--muted); font-weight: 700; }
+
+.dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: stretch; margin-bottom: 24px; }
+.dash-grid > .card + .card { margin-top: 0; }
+.grow { flex: 1; min-width: 0; }
+
+/* Grafik batang pendapatan: murni HTML + CSS, tinggi batang = persentase dari bulan tertinggi */
+.bar-chart { display: flex; align-items: flex-end; gap: 14px; height: 240px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; }
+.bar-track { flex: 1; width: 100%; max-width: 56px; display: flex; align-items: flex-end; }
+.bar {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 10px 10px 4px 4px;
+    background: #d9d9f7;
+    transition: background .15s;
+}
+.bar.is-current { background: var(--primary); box-shadow: 0 8px 18px rgba(91, 91, 214, .3); }
+.bar-col:hover .bar { background: var(--primary-hover); }
+.bar-value { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.bar-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* Komposisi status armada */
+.stack-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; background: var(--surface-2); }
+.seg-tersedia { background: var(--success); }
+.seg-disewa { background: #f0a23a; }
+.seg-perawatan { background: #a3acbb; }
+.legend { list-style: none; margin: 20px 0 0; padding: 0; }
+.legend li + li { border-top: 1px solid var(--border); }
+.legend a { display: flex; align-items: center; gap: 10px; padding: 12px 0; color: var(--text); }
+.legend a:hover { color: var(--primary); }
+.legend strong { margin-left: auto; font-size: 16px; }
+.legend .cell-sub { width: 38px; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Daftar transaksi terlambat */
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; }
+.list-row + .list-row { border-top: 1px solid var(--border); }
+.list-row .code { margin-right: 8px; }
+
+/* Peringkat kendaraan terpopuler */
+.rank-row { display: flex; align-items: center; gap: 14px; }
+.rank-row + .rank-row { margin-top: 18px; }
+.rank {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--primary-soft); color: var(--primary); font-weight: 800;
+}
+.rank-row:first-child .rank { background: var(--primary); color: #fff; }
+.rank-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.rank-head .cell-main { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.rank-track div { height: 100%; border-radius: 999px; background: var(--primary); }
+
+/* Filter laporan dengan label */
+.toolbar .form-group { gap: 6px; }
+.toolbar .form-group label { font-size: 12px; color: var(--muted); }
+.toolbar-buttons { display: flex; gap: 10px; align-self: flex-end; }
+.toolbar .error-text.full { flex-basis: 100%; }
+.card.no-print + .alert, .card.no-print + .summary { margin-top: 24px; }
+
+/* Tabel laporan */
+.table-compact td { padding-top: 12px; padding-bottom: 12px; }
+.table tfoot td { padding: 16px; font-weight: 800; background: var(--surface-2); border-top: 2px solid var(--border); }
+.table tfoot td:first-child { padding-left: 24px; }
+.table tfoot td:last-child { padding-right: 24px; }
+
+.print-only { display: none; }
+
+@media (max-width: 1100px) {
+    .dash-grid { grid-template-columns: 1fr; }
+}
+
+/* Saat dicetak: sembunyikan sidebar, tombol, filter, pagination */
+@media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: #fff; font-size: 11px; }
+    .app { display: block; }
+    .sidebar, .topbar, .footer, .no-print, .btn { display: none !important; }
+    .content { padding: 0; }
+    .print-only { display: block; }
+    .print-header h2 { margin: 0 0 4px; font-size: 18px; }
+    .print-header p { margin: 0 0 16px; color: #555; }
+    .summary { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .summary-item, .card { box-shadow: none; border: 1px solid #ddd; }
+    .summary-item { padding: 10px; }
+    .summary-item .icon { display: none; }
+    .summary-item .value { font-size: 15px !important; }
+    .table th, .table td { padding: 6px 8px !important; }
+    .badge { padding: 0; background: none !important; }
+    .badge::before { display: none; }
+    a { color: inherit; }
 }

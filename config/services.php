@@ -28,6 +28,11 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Alamat server API internal yang dipanggil Dashboard & Laporan (lihat README)
+    'internal_api' => [
+        'base_url' => env('INTERNAL_API_URL', 'http://127.0.0.1:8011'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

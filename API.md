@@ -35,7 +35,7 @@ Seluruh endpoint mengembalikan JSON. Data model dibentuk lewat API Resource (`Ve
 | 6 | DELETE | `/api/vehicles/{id}` | - | `200`, `404`, `409` |
 | 7 | GET | `/api/customers` | query opsional `q`, `page` | `200` |
 | 8 | GET | `/api/customers/{id}` | - | `200`, `404` |
-| 9 | GET | `/api/rentals` | query opsional `status` (`disewa`/`terlambat`/`dikembalikan`), `customer_id`, `page` | `200` |
+| 9 | GET | `/api/rentals` | query opsional `status` (`disewa`/`terlambat`/`dikembalikan`), `customer_id`, `dari`, `sampai`, `per_page`, `page` | `200` |
 | 10 | GET | `/api/rentals/{id}` | - | `200`, `404` |
 | 11 | POST | `/api/rentals` | `customer_id`, `user_id`, `tanggal_sewa`, `tanggal_kembali`, `vehicle_ids[]` | `201`, `422` |
 | 12 | PUT | `/api/rentals/{id}/kembalikan` | `tanggal_dikembalikan`, `perawatan_ids[]` (opsional) | `200`, `404`, `422` |
@@ -217,9 +217,27 @@ Query opsional `q` (nama, email, atau nomor telepon) dan `page`.
 |---|---|
 | `status` | `disewa` (berjalan, belum lewat jatuh tempo), `terlambat` (masih disewa, sudah lewat jatuh tempo), `dikembalikan` |
 | `customer_id` | Transaksi milik satu pelanggan |
+| `dari`, `sampai` | Rentang tanggal sewa (format `YYYY-MM-DD`) |
+| `per_page` | Jumlah data per halaman, 1-100 (default 10) |
 | `page` | Nomor halaman |
 
-Setiap item berbentuk sama seperti endpoint 10.
+Setiap item di `data` berbentuk sama seperti endpoint 10. Selain `data`, `links`, dan `meta`, response berisi `ringkasan` yang dihitung dari **seluruh** data hasil filter (bukan hanya halaman yang tampil). Dipakai oleh halaman Laporan.
+
+**Response `200`** - `GET /api/rentals?dari=2026-11-01&sampai=2026-11-30`
+
+```jsonc
+{
+  "data": [ {transaksi}, /* ... */ ],
+  "links": { /* ... */ },
+  "meta": { "current_page": 1, "per_page": 10, "total": 15 /* ... */ },
+  "ringkasan": {
+    "jumlah_transaksi": 15,
+    "total_harga": 23100000,
+    "total_denda": 375000,
+    "total_bayar": 23475000
+  }
+}
+```
 
 ### 10. GET `/api/rentals/{id}`
 
@@ -330,7 +348,7 @@ Setiap item berbentuk sama seperti endpoint 10.
 
 ### 13. GET `/api/stats`
 
-Dipakai oleh halaman Dashboard.
+Dipakai oleh halaman Dashboard. Angka contoh di bawah berasal dari data seeder dan akan berbeda setiap kali `migrate:fresh --seed` dijalankan.
 
 ```jsonc
 {
